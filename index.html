@@ -8418,7 +8418,6 @@
       const big = STORE.filterProducts.map(x => ({ k: locName(x.label), n: rows.filter(r => r.loc === x.label).length })).sort((a, z) => z.n - a.n)[0];
       let p = `Por punto de muestreo, ${best.k} reúne el mayor porcentaje de compradores potenciales (${pf(best.cp.topPct)}) y ${worst.k} el menor (${pf(worst.cp.topPct)}).`;
       if (big && big.n) p += ` Por volumen, ${big.k} es el punto con más encuestados (${fmt(big.n)}).`;
-      p += ' La tabla de abajo compara todos los puntos.';
       return { w: false, h: `${best.k}, el punto con más compradores potenciales`, p };
     }
     function readSegment(rows) {
