@@ -7863,14 +7863,19 @@
       /* 03 · ¿Conocías Gourmet My Fresh Menu? (barra 100 %): primero los «Sí». */
       const kn = analyze('know', rows);
       const knVals = roundTo100(kn.list.map(r => r.value));
-      let yk = 0;
-      ds.sampleFunction = kn.list.map((r, i) => {
+      /* orden ascendente: el segmento mayor queda a la derecha; rojo para «No, lo acabo de conocer», degradado de grises para el resto */
+      const knSegs = kn.list.map((r, i) => {
         const yes = YES_RE.test(r.label);
         const isNew = !yes && /^no\b/i.test(norm(r.label));
-        /* rojo corporativo para «No, lo acabo de conocer»; el resto en grises claros */
-        const color = isNew ? 'var(--violet)' : ['#D5D9E2', '#E4E7ED', '#C3C8D3', '#EEF0F4'][Math.min(3, yk++)];
-        return { name: r.label, value: knVals[i], color, text: isNew ? 'var(--on-violet)' : 'var(--ink)', count: r.value };
-      }).reverse(); /* orden invertido: «No, lo acabo de conocer» primero; cada respuesta conserva su color */
+        return { name: r.label, value: knVals[i], isNew, count: r.value };
+      }).sort((a, b) => a.value - b.value || a.count - b.count);
+      const nGray = knSegs.filter(s => !s.isNew).length;
+      let gi = 0;
+      const grayAt = t => { const a = [238, 240, 244], b = [158, 165, 181]; return 'rgb(' + a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',') + ')'; };
+      ds.sampleFunction = knSegs.map(s => {
+        const color = s.isNew ? 'var(--violet)' : grayAt(nGray > 1 ? gi++ / (nGray - 1) : 0.5);
+        return { name: s.name, value: s.value, color, text: s.isNew ? 'var(--on-violet)' : 'var(--ink)', count: s.count };
+      });
       Object.assign(C, {
         stackTitle: Q.know.t, stackCat: 'Respuestas',
         stackDesc: 'Barra 100 % apilada: ' + ds.sampleFunction.map(x => `${x.name} ${x.value} %`).join(', ') + '.',
